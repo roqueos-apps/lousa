@@ -1,6 +1,6 @@
 {
   "name": "@roqueos-apps/lousa",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "O Quadro Branco do RoqueOS: formas, traço à mão livre, texto, notas adesivas e imagens num quadro infinito, vários quadros na conta, exportar em PNG, SVG e PDF, e IA sobre o que está escrito, nos dez idiomas do sistema.",
   "license": "MIT",
@@ -37,8 +37,8 @@
     "verificar": "yarn lint && yarn format:check && yarn test && yarn app:check"
   },
   "dependencies": {
-    "@roqueos-apps/app-sdk": "github:roqueos-apps/app-sdk#v0.3.0",
-    "@roqueos-apps/ui": "github:roqueos-apps/ui#v0.6.0"
+    "@roqueos-apps/app-sdk": "github:roqueos-apps/app-sdk#v0.4.0",
+    "@roqueos-apps/ui": "github:roqueos-apps/ui#v0.8.0"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
