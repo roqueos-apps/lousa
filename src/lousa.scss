@@ -27,6 +27,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  container: lousa / inline-size;
   color: var(--lousa-texto);
   // O fundo é o da casca (menu de vidro, conteúdo quase opaco), como nos apps do RoqueOS.
   background: transparent;
@@ -71,6 +72,21 @@
 
   &__espaco {
     flex: 1;
+  }
+
+  // A barra da casca não quebra linha: na mesa estreita, o que sobra vai para Mais ações.
+  &__so-estreito {
+    display: none;
+  }
+
+  @container lousa (max-width: 820px) {
+    .lousa__so-largo {
+      display: none;
+    }
+
+    .lousa__so-estreito {
+      display: inline-flex;
+    }
   }
 
   &__zoom {

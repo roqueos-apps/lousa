@@ -57,7 +57,7 @@
         <!-- No celular as ferramentas moram na gaveta, junto dos quadros. Sem seção em volta:
              o painel das ferramentas já abre com o título dele. -->
         <div v-if="compacto" class="lousa__ferramentas-da-gaveta">
-          <Ferramentas :acento="ACENTO" @abrir-quadros="quadrosAbertos = true" />
+          <Ferramentas :acento="ACENTO" />
         </div>
       </template>
 
@@ -85,8 +85,8 @@
           <RosBotao icone="undo" :rotulo="t('comumUndo')" :disabled="!canUndo" @click="undo" />
           <RosBotao icone="redo" :rotulo="t('comumRedo')" :disabled="!canRedo" @click="redo" />
         </div>
-        <div class="lousa__separador"></div>
-        <div class="lousa__grupo">
+        <div class="lousa__separador lousa__so-largo"></div>
+        <div class="lousa__grupo lousa__so-largo">
           <RosBotao
             icone="delete"
             :rotulo="t('comumDelete')"
@@ -96,7 +96,15 @@
           <RosBotao icone="delete_sweep" :rotulo="t('clearAll')" @click="clearBoard" />
         </div>
         <div class="lousa__espaco"></div>
-        <div class="lousa__grupo">
+        <!-- Janela da mesa estreita (a casca ainda larga): apagar, limpar e o zoom vão para a
+             folha de Mais ações, em vez de a barra estourar a janela. -->
+        <RosBotao
+          class="lousa__so-estreito"
+          icone="more_vert"
+          :rotulo="t('maisAcoes')"
+          @click="folhaAberta = true"
+        />
+        <div class="lousa__grupo lousa__so-largo">
           <RosBotao icone="zoom_out" :rotulo="t('zoomOut')" @click="zoomOut" />
           <span class="lousa__zoom">{{ Math.round(zoom * 100) }}%</span>
           <RosBotao icone="zoom_in" :rotulo="t('zoomIn')" @click="zoomIn" />
@@ -126,7 +134,7 @@
         <div ref="ancoraDaIa" class="lousa__ancora-ia"></div>
 
         <aside v-if="!estreita" class="lousa__lateral">
-          <Ferramentas :acento="ACENTO" @abrir-quadros="quadrosAbertos = true" />
+          <Ferramentas :acento="ACENTO" />
         </aside>
 
         <div
@@ -442,7 +450,6 @@
 
     <!-- O resto da Lousa no celular: salvar, apagar, limpar e ajustar a vista. -->
     <RosFolha
-      v-if="estreita"
       v-model="folhaAberta"
       :titulo="t('title')"
       icone="draw"
@@ -456,6 +463,8 @@
         </RosBotao>
         <RosBotao icone="delete_sweep" @click="clearBoard">{{ t('clearAll') }}</RosBotao>
         <RosBotao icone="fit_screen" @click="ajustarAVista">{{ t('resetView') }}</RosBotao>
+        <RosBotao icone="zoom_out" @click="zoomOut">{{ t('zoomOut') }}</RosBotao>
+        <RosBotao icone="zoom_in" @click="zoomIn">{{ t('zoomIn') }}</RosBotao>
       </div>
     </RosFolha>
 
@@ -555,17 +564,26 @@ const alturaDoPalco = ref(600)
 // sozinha numa janela estreita: a Lousa "estreita" (ferramentas na gaveta, zoom flutuante) é a
 // casca compacta. O menu lembra o modo e a largura, e o Cmd/Ctrl+B passa pelo `sistema.atalhos`.
 const casca = ref(null)
-const estreita = computed(() => Boolean(casca.value?.compacto))
 const celular = ref(props.sistema.tela.modo() === 'celular')
+// Até a casca montar, o celular do sistema decide: a lateral das ferramentas não pisca no
+// primeiro quadro do celular.
+const estreita = computed(() => (casca.value ? Boolean(casca.value.compacto) : celular.value))
 const areaSegura = ref(props.sistema.tela.areaSegura())
 const pararTela = props.sistema.tela.aoMudar(({ modo, areaSegura: area }) => {
   celular.value = modo === 'celular'
   areaSegura.value = area
 })
-const pararAtalho = props.sistema.atalhos.registrar(
-  { ...ATALHO_DA_CASCA, rotulo: t('alternarMenu') },
-  () => casca.value?.alternar(),
-)
+// O rótulo do atalho segue o idioma: a troca registra de novo, com o texto novo.
+let pararAtalho = () => {}
+function registrarAtalho() {
+  pararAtalho()
+  pararAtalho = props.sistema.atalhos.registrar(
+    { ...ATALHO_DA_CASCA, rotulo: t('alternarMenu') },
+    () => casca.value?.alternar(),
+  )
+}
+registrarAtalho()
+watch(() => props.estado.textos, registrarAtalho)
 const guardarCasca = {
   ler: (chave) => props.sistema.armazenamento.ler(chave),
   gravar: (chave, valor) => props.sistema.armazenamento.gravar(chave, valor),
@@ -830,6 +848,10 @@ function onKeyDown(ev) {
   } else if (mod && ev.key.toLowerCase() === 'a') {
     ev.preventDefault()
     e.selectAll()
+  } else if (ev.defaultPrevented || mod || ev.altKey) {
+    // Com modificador não é ferramenta: o Cmd/Ctrl+B do menu da casca (que o sistema já
+    // tratou) trocava a ferramenta para a caneta, e o Ctrl+S para o post-it.
+    return
   } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
     deleteSelection()
   } else if (ev.key === 'Escape') {

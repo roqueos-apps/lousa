@@ -172,6 +172,53 @@ describe('a Lousa pelo app-sdk', () => {
     expect(f.atalhos.disparar({ tecla: 'b', mod: true })).toBe(false)
   })
 
+  it('o Cmd/Ctrl+B do menu não troca a ferramenta, nem atalho nenhum com modificador', async () => {
+    const f = montar()
+    await abriu(f.el)
+    const ativa = () =>
+      f.el
+        .querySelector('.lousa__lateral .ferramentas__ferramenta[aria-pressed="true"]')
+        ?.getAttribute('aria-label')
+    const antes = ativa()
+    for (const extra of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
+      tecla('b', extra)
+      tecla('s', extra)
+      tecla('e', extra)
+    }
+    await flushPromises()
+    expect(ativa()).toBe(antes)
+    // Sem modificador, a letra continua sendo a ferramenta.
+    tecla('b')
+    await flushPromises()
+    expect(ativa()).toBe('Caneta')
+    f.montagem.desmontar()
+  })
+
+  it('o rótulo do atalho do menu segue o idioma, e nada fica preso ao desmontar', async () => {
+    const falso = criarSistemaFalso({
+      appId: 'whiteboard',
+      identidade: ANA,
+      colecoes: ['quadros', 'indice'],
+    })
+    const rotulos = []
+    const original = falso.sistema.atalhos
+    falso.sistema.atalhos = {
+      ...original,
+      registrar: (atalho, fn) => (rotulos.push(atalho.rotulo), original.registrar(atalho, fn)),
+    }
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const montagem = lousa.mount(el, falso.sistema, { windowId: 'w1', ativo: true })
+    await abriu(el)
+    falso.mudarIdioma('en-US')
+    await vi.waitFor(() => expect(rotulos.at(-1)).toBe('Show or hide the menu'))
+    expect(rotulos[0]).toBe('Mostrar ou esconder o menu')
+    // Registrar de novo não deixa o atalho antigo vivo: um só responde.
+    expect(falso.atalhos.disparar({ tecla: 'b', mod: true })).toBe(true)
+    montagem.desmontar()
+    expect(falso.ouvintesVivos()).toBe(0)
+  })
+
   it('o menu lista os quadros, e escolher um abre ele', async () => {
     const f = montar()
     await abriu(f.el)

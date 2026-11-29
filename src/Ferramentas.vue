@@ -106,23 +106,19 @@
         <RosBotao @click="exportAs('svg')">SVG</RosBotao>
         <RosBotao @click="exportAs('pdf')">PDF</RosBotao>
       </div>
-      <RosBotao class="ferramentas__inteiro" icone="dashboard" @click="$emit('abrir-quadros')">
-        {{ t('boards') }}
-      </RosBotao>
     </section>
   </div>
 </template>
 
 <script setup>
-// As ferramentas, as cores, a espessura e a exportação: a lateral na janela larga, e a folha na
-// estreita. Mexe só no motor da Lousa que recebe.
+// As ferramentas, as cores, a espessura e a exportação: a lateral na janela larga, e a gaveta
+// no celular. Mexe só no motor da Lousa que recebe. Os quadros moram no menu da casca.
 import { computed, inject } from 'vue'
 import { RosBotao, RosIcone, RosInterruptor } from '@roqueos-apps/ui'
 
 defineProps({
   acento: { type: String, default: '#0ea5e9' },
 })
-defineEmits(['abrir-quadros'])
 
 // O motor e a tradução vêm da Lousa por provide: os refs do motor mudam aqui dentro (a cor, a
 // espessura), e prop não se muda.
