@@ -49,7 +49,6 @@
   "comumUndo": "Desfazer",
   "comumRedo": "Refazer",
   "comumDelete": "Excluir",
-  "comumNew": "Novo",
   "comumCancel": "Cancelar",
   "comumEdit": "Editar",
   "comumExport": "Exportar",
@@ -62,5 +61,15 @@
   "comumRetry": "Tentar novamente",
   "notifyFileOpenedTitle": "Quadro aberto",
   "notifyFileErrorTitle": "Não foi possível abrir o arquivo",
-  "notifyFileNotBoardMsg": "Este arquivo não é um quadro do Quadro Branco, ou está danificado."
+  "notifyFileNotBoardMsg": "Este arquivo não é um quadro do Quadro Branco, ou está danificado.",
+  "ferramentas": "Ferramentas",
+  "gerenciarQuadros": "Gerenciar quadros",
+  "alternarMenu": "Mostrar ou esconder o menu",
+  "navegacao": "Navegação do Quadro Branco",
+  "mostrarMenu": "Mostrar o menu",
+  "esconderMenu": "Esconder o menu",
+  "recolherMenu": "Recolher o menu",
+  "expandirMenu": "Expandir o menu",
+  "larguraDoMenu": "Largura do menu",
+  "maisAcoes": "Mais ações"
 }

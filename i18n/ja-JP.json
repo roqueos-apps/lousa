@@ -49,7 +49,6 @@
   "comumUndo": "元に戻す",
   "comumRedo": "やり直し",
   "comumDelete": "削除",
-  "comumNew": "新規",
   "comumCancel": "キャンセル",
   "comumEdit": "編集",
   "comumExport": "エクスポート",
@@ -62,5 +61,15 @@
   "comumRetry": "再試行",
   "notifyFileOpenedTitle": "ボードを開きました",
   "notifyFileErrorTitle": "ファイルを開けませんでした",
-  "notifyFileNotBoardMsg": "このファイルはホワイトボードのボードではないか、破損しています。"
+  "notifyFileNotBoardMsg": "このファイルはホワイトボードのボードではないか、破損しています。",
+  "ferramentas": "ツール",
+  "gerenciarQuadros": "ボードを管理",
+  "alternarMenu": "メニューの表示を切り替え",
+  "navegacao": "ホワイトボードのナビゲーション",
+  "mostrarMenu": "メニューを表示",
+  "esconderMenu": "メニューを隠す",
+  "recolherMenu": "メニューを折りたたむ",
+  "expandirMenu": "メニューを広げる",
+  "larguraDoMenu": "メニューの幅",
+  "maisAcoes": "その他の操作"
 }

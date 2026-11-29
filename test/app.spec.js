@@ -12,12 +12,13 @@ import manifesto from '../app.json'
 
 const ANA = { uid: 'ana', nome: 'Ana' }
 
-function montar({ identidade = ANA, idioma = 'pt-BR', ativo = true } = {}) {
+function montar({ identidade = ANA, idioma = 'pt-BR', ativo = true, tela = {} } = {}) {
   const falso = criarSistemaFalso({
     appId: 'whiteboard',
     identidade,
     idioma,
     colecoes: ['quadros', 'indice'],
+    tela,
   })
   const el = document.createElement('div')
   document.body.appendChild(el)
@@ -63,7 +64,8 @@ describe('a Lousa pelo app-sdk', () => {
     await abriu(f.el)
     expect(f.botao('Novo quadro')).toBeTruthy()
     expect(f.botao('Desfazer').disabled).toBe(true)
-    expect(f.el.querySelector('.lousa__nome-do-quadro').textContent).toBe('Sem título')
+    // O nome do quadro é o título da casca.
+    expect(f.el.querySelector('.rui-casca__titulo').textContent).toBe('Sem título')
     expect(f.colecoes.guardado('quadros', 'ana').map((q) => q.name)).toEqual(['Sem título'])
     f.montagem.desmontar()
   })
@@ -137,27 +139,104 @@ describe('a Lousa pelo app-sdk', () => {
     f.montagem.desmontar()
   })
 
-  it('janela estreita: a barra curta, e as ferramentas na folha', async () => {
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
-      width: 420,
-      height: 700,
-      left: 0,
-      top: 0,
-      right: 420,
-      bottom: 700,
-    })
-    const f = montar()
+  it('no celular: a faixa do topo, os quadros e as ferramentas na gaveta, o resto na folha', async () => {
+    const f = montar({ tela: { modo: 'celular' } })
     await abriu(f.el)
     expect([
-      Boolean(f.el.querySelector('.lousa__barra--estreita')),
+      Boolean(f.el.querySelector('.rui-cabecalho')),
       Boolean(f.el.querySelector('.lousa__lateral')),
-    ]).toEqual([true, false])
-    f.botao('Menu').click()
-    await vi.waitFor(() =>
-      expect(
-        document.body.querySelector('.ferramentas__ferramenta[aria-label="Caneta"]'),
-      ).not.toBeNull(),
+      Boolean(f.el.querySelector('.lousa__zoom-flutuante')),
+    ]).toEqual([true, false, true])
+    f.botao('Mais ações').click()
+    await vi.waitFor(() => expect(f.botao('Salvar')).toBeTruthy())
+    f.el.querySelector('.rui-cabecalho__menu').click()
+    await flushPromises()
+    const gaveta = f.el.querySelector('.rui-gaveta')
+    expect(gaveta.querySelector('.rui-item--ativo').textContent.trim()).toBe('Sem título')
+    expect(gaveta.querySelector('.ferramentas__ferramenta[aria-label="Caneta"]')).not.toBeNull()
+    f.montagem.desmontar()
+  })
+
+  it('a casca abre em trilho, o Cmd/Ctrl+B alterna, e o novo quadro tem nome no trilho', async () => {
+    const f = montar()
+    await abriu(f.el)
+    const casca = () => f.el.querySelector('.rui-casca').className
+    expect(casca()).toContain('rui-casca--trilho')
+    expect(f.el.querySelector('[data-teste="novo-quadro"]').getAttribute('aria-label')).toBe(
+      'Novo quadro',
     )
+    expect(f.atalhos.disparar({ tecla: 'b', mod: true })).toBe(true)
+    await flushPromises()
+    expect(casca()).toContain('rui-casca--escondido')
+    f.montagem.desmontar()
+    expect(f.atalhos.disparar({ tecla: 'b', mod: true })).toBe(false)
+  })
+
+  it('o Cmd/Ctrl+B do menu não troca a ferramenta, nem atalho nenhum com modificador', async () => {
+    const f = montar()
+    await abriu(f.el)
+    const ativa = () =>
+      f.el
+        .querySelector('.lousa__lateral .ferramentas__ferramenta[aria-pressed="true"]')
+        ?.getAttribute('aria-label')
+    const antes = ativa()
+    for (const extra of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
+      tecla('b', extra)
+      tecla('s', extra)
+      tecla('e', extra)
+    }
+    await flushPromises()
+    expect(ativa()).toBe(antes)
+    // Sem modificador, a letra continua sendo a ferramenta.
+    tecla('b')
+    await flushPromises()
+    expect(ativa()).toBe('Caneta')
+    f.montagem.desmontar()
+  })
+
+  it('o rótulo do atalho do menu segue o idioma, e nada fica preso ao desmontar', async () => {
+    const falso = criarSistemaFalso({
+      appId: 'whiteboard',
+      identidade: ANA,
+      colecoes: ['quadros', 'indice'],
+    })
+    const rotulos = []
+    const original = falso.sistema.atalhos
+    falso.sistema.atalhos = {
+      ...original,
+      registrar: (atalho, fn) => (rotulos.push(atalho.rotulo), original.registrar(atalho, fn)),
+    }
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const montagem = lousa.mount(el, falso.sistema, { windowId: 'w1', ativo: true })
+    await abriu(el)
+    falso.mudarIdioma('en-US')
+    await vi.waitFor(() => expect(rotulos.at(-1)).toBe('Show or hide the menu'))
+    expect(rotulos[0]).toBe('Mostrar ou esconder o menu')
+    // Registrar de novo não deixa o atalho antigo vivo: um só responde.
+    expect(falso.atalhos.disparar({ tecla: 'b', mod: true })).toBe(true)
+    montagem.desmontar()
+    expect(falso.ouvintesVivos()).toBe(0)
+  })
+
+  it('o menu lista os quadros, e escolher um abre ele', async () => {
+    const f = montar()
+    await abriu(f.el)
+    f.el.querySelector('[data-teste="novo-quadro"]').click()
+    await vi.waitFor(() =>
+      expect(f.el.querySelectorAll('.rui-casca__menu .rui-item[aria-label]').length).toBe(3),
+    )
+    const quadros = () =>
+      [...f.el.querySelectorAll('.rui-casca__lista .rui-item')].map((b) => [
+        b.getAttribute('aria-label'),
+        b.getAttribute('aria-current'),
+      ])
+    expect(quadros()).toEqual([
+      ['Sem título', null],
+      ['Sem título', 'page'],
+    ])
+    f.el.querySelectorAll('.rui-casca__lista .rui-item')[0].click()
+    await vi.waitFor(() => expect(quadros()[0][1]).toBe('page'))
     f.montagem.desmontar()
   })
 
@@ -165,7 +244,7 @@ describe('a Lousa pelo app-sdk', () => {
     const f = montar()
     await abriu(f.el)
     expect(f.el.querySelector('.lousa__lateral .ferramentas')).not.toBeNull()
-    f.botao('Quadros').click()
+    f.botao('Gerenciar quadros').click()
     await vi.waitFor(() =>
       expect(
         document.body.querySelector('.quadros__item--atual .quadros__nome').textContent.trim(),

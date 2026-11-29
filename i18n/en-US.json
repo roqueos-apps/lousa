@@ -49,7 +49,6 @@
   "comumUndo": "Undo",
   "comumRedo": "Redo",
   "comumDelete": "Delete",
-  "comumNew": "New",
   "comumCancel": "Cancel",
   "comumEdit": "Edit",
   "comumExport": "Export",
@@ -62,5 +61,15 @@
   "comumRetry": "Retry",
   "notifyFileOpenedTitle": "Board opened",
   "notifyFileErrorTitle": "Couldn't open the file",
-  "notifyFileNotBoardMsg": "This file isn't a Whiteboard board, or it's damaged."
+  "notifyFileNotBoardMsg": "This file isn't a Whiteboard board, or it's damaged.",
+  "ferramentas": "Tools",
+  "gerenciarQuadros": "Manage boards",
+  "alternarMenu": "Show or hide the menu",
+  "navegacao": "Whiteboard navigation",
+  "mostrarMenu": "Show the menu",
+  "esconderMenu": "Hide the menu",
+  "recolherMenu": "Collapse the menu",
+  "expandirMenu": "Expand the menu",
+  "larguraDoMenu": "Menu width",
+  "maisAcoes": "More actions"
 }

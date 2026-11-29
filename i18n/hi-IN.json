@@ -49,7 +49,6 @@
   "comumUndo": "पूर्ववत करें",
   "comumRedo": "फिर से करें",
   "comumDelete": "हटाएं",
-  "comumNew": "नया",
   "comumCancel": "रद्द करें",
   "comumEdit": "संपादित करें",
   "comumExport": "निर्यात करें",
@@ -62,5 +61,15 @@
   "comumRetry": "पुनः प्रयास करें",
   "notifyFileOpenedTitle": "बोर्ड खुल गया",
   "notifyFileErrorTitle": "फ़ाइल नहीं खुल सकी",
-  "notifyFileNotBoardMsg": "यह फ़ाइल व्हाइटबोर्ड का बोर्ड नहीं है, या खराब हो गई है।"
+  "notifyFileNotBoardMsg": "यह फ़ाइल व्हाइटबोर्ड का बोर्ड नहीं है, या खराब हो गई है।",
+  "ferramentas": "टूल",
+  "gerenciarQuadros": "बोर्ड प्रबंधित करें",
+  "alternarMenu": "मेनू दिखाएँ या छिपाएँ",
+  "navegacao": "व्हाइटबोर्ड नेविगेशन",
+  "mostrarMenu": "मेनू दिखाएँ",
+  "esconderMenu": "मेनू छिपाएँ",
+  "recolherMenu": "मेनू समेटें",
+  "expandirMenu": "मेनू फैलाएँ",
+  "larguraDoMenu": "मेनू की चौड़ाई",
+  "maisAcoes": "और कार्रवाइयाँ"
 }

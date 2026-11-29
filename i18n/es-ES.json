@@ -49,7 +49,6 @@
   "comumUndo": "Deshacer",
   "comumRedo": "Rehacer",
   "comumDelete": "Eliminar",
-  "comumNew": "Nuevo",
   "comumCancel": "Cancelar",
   "comumEdit": "Editar",
   "comumExport": "Exportar",
@@ -62,5 +61,15 @@
   "comumRetry": "Reintentar",
   "notifyFileOpenedTitle": "Pizarra abierta",
   "notifyFileErrorTitle": "No se pudo abrir el archivo",
-  "notifyFileNotBoardMsg": "Este archivo no es una pizarra de Pizarra, o está dañado."
+  "notifyFileNotBoardMsg": "Este archivo no es una pizarra de Pizarra, o está dañado.",
+  "ferramentas": "Herramientas",
+  "gerenciarQuadros": "Gestionar pizarras",
+  "alternarMenu": "Mostrar u ocultar el menú",
+  "navegacao": "Navegación de la pizarra",
+  "mostrarMenu": "Mostrar el menú",
+  "esconderMenu": "Ocultar el menú",
+  "recolherMenu": "Contraer el menú",
+  "expandirMenu": "Expandir el menú",
+  "larguraDoMenu": "Ancho del menú",
+  "maisAcoes": "Más acciones"
 }
