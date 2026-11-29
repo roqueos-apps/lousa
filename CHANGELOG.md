@@ -5,6 +5,14 @@ usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.1.6] - 2026-11-28
+
+### Corrigido
+
+- O inventário de paridade (`paridade.json`) aponta para o teste do celular na casca, que
+  substituiu o da janela estreita, e descreve o celular de agora. Sem isso o RoqueOS
+  reprovava a pin da 0.1.5.
+
 ## [0.1.5] - 2026-11-28
 
 ### Mudado

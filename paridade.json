@@ -606,9 +606,11 @@
     {
       "o_que": "Modo celular: barra curta e folha com ações e ferramentas",
       "estado": "mudou",
-      "testes": ["test/app.spec.js › janela estreita: a barra curta, e as ferramentas na folha"],
+      "testes": [
+        "test/app.spec.js › no celular: a faixa do topo, os quadros e as ferramentas na gaveta, o resto na folha"
+      ],
       "evidencia": "Antes, dentro do RoqueOS, o viewport de celular trazia o cabeçalho do sistema e a folha de baixo do RoqueOS; hoje src/Lousa.vue:51-63,372-391,427,751-759 (janela com menos de 700 px, barra própria e RosFolha). Arrastar a alça para baixo fecha a folha, como na folha de baixo do RoqueOS (veredicto G7: kit ui v0.6.0, teste do kit test/componentes.spec.js › \"arrastar a alça para baixo fecha; o arraste curto volta a folha ao lugar\"). O QA do commit da saída viu a barra estreita e a folha no WebKit com perfil de iPhone. Não medido no aparelho, nem com o celular deitado ou no iPad; não conferido se o cabeçalho de celular do sistema tinha voltar ou fechar que a barra própria não tem.",
-      "nota": "Antes o modo celular vinha do viewport de celular, com o cabeçalho do sistema; agora vem da largura da janela (menos de 700 px), com barra própria (☰, título, desfazer, refazer, IA). Janela estreita na mesa também vira celular; celular deitado (cerca de 844 px) e iPad passam a ver a barra larga com a lateral de 248 px."
+      "nota": "Antes o modo celular vinha do viewport de celular, com o cabeçalho do sistema; depois, da largura da janela (menos de 700 px), com barra própria. Desde a 0.1.5 a Lousa mora na casca do kit: o celular é o do sistema (sistema.tela, a largura da TELA, como no RoqueOS) ou uma janela com menos de 560 px, com a faixa do topo (desfazer, refazer, IA e Mais ações), a gaveta com os quadros e as ferramentas, e a folha com salvar, apagar, limpar e o zoom. Na mesa estreita (casca larga, Lousa com menos de 820 px) a barra recolhe apagar, limpar e o zoom em Mais ações."
     },
     {
       "o_que": "Zoom flutuante no celular",
