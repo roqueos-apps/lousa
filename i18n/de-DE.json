@@ -62,5 +62,15 @@
   "comumRetry": "Wiederholen",
   "notifyFileOpenedTitle": "Tafel geöffnet",
   "notifyFileErrorTitle": "Datei konnte nicht geöffnet werden",
-  "notifyFileNotBoardMsg": "Diese Datei ist keine Whiteboard-Tafel oder sie ist beschädigt."
+  "notifyFileNotBoardMsg": "Diese Datei ist keine Whiteboard-Tafel oder sie ist beschädigt.",
+  "ferramentas": "Werkzeuge",
+  "gerenciarQuadros": "Tafeln verwalten",
+  "alternarMenu": "Menü ein- oder ausblenden",
+  "navegacao": "Whiteboard-Navigation",
+  "mostrarMenu": "Menü einblenden",
+  "esconderMenu": "Menü ausblenden",
+  "recolherMenu": "Menü einklappen",
+  "expandirMenu": "Menü ausklappen",
+  "larguraDoMenu": "Menübreite",
+  "maisAcoes": "Weitere Aktionen"
 }

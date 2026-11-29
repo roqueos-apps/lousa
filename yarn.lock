@@ -672,9 +672,9 @@
   version "0.4.0"
   resolved "https://codeload.github.com/roqueos-apps/app-sdk/tar.gz/4c014e9993f7bedabf0b40eeb8d4d3dfe69ca177"
 
-"@roqueos-apps/ui@github:roqueos-apps/ui#v0.8.0":
-  version "0.8.0"
-  resolved "https://codeload.github.com/roqueos-apps/ui/tar.gz/3cb9cef477109baa95a727d3c294d75a11158d57"
+"@roqueos-apps/ui@github:roqueos-apps/ui#v0.8.2":
+  version "0.8.2"
+  resolved "https://codeload.github.com/roqueos-apps/ui/tar.gz/8ac46c75c12d956976ee7670b3850b2687b19acd"
 
 "@types/chai@^5.2.2":
   version "5.2.3"

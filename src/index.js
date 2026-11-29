@@ -10,6 +10,8 @@
 //   arquivos   guardar o quadro como .rosboard em Documentos
 //   anexos     as imagens do quadro, por um id que abre em qualquer aparelho
 //   abertura   o .rosboard que o Finder manda abrir (o "abrir com" e o duplo clique)
+//   tela       celular ou mesa e a área segura, para a casca (app-sdk 0.4.0)
+//   atalhos    o Cmd/Ctrl+B que alterna o menu da casca, só com a janela em foco
 //
 // As capacidades são as mesmas do `app.json`: o teste `app.spec.js` confere que as duas
 // listas batem, porque o build do RoqueOS não deixa este arquivo importar o JSON.
@@ -19,7 +21,15 @@ import { definirApp } from '@roqueos-apps/app-sdk'
 import Lousa from './Lousa.vue'
 import { carregarTextos } from './textos.js'
 
-export const CAPACIDADES = Object.freeze(['colecoes', 'ia', 'arquivos', 'anexos', 'abertura'])
+export const CAPACIDADES = Object.freeze([
+  'colecoes',
+  'ia',
+  'arquivos',
+  'anexos',
+  'abertura',
+  'tela',
+  'atalhos',
+])
 
 export default definirApp({
   id: 'whiteboard',

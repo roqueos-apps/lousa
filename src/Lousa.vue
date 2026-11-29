@@ -1,18 +1,113 @@
 <template>
   <div
-    ref="raizRef"
     class="lousa"
     :class="{ 'lousa--leve': estado.leve, 'lousa--estreita': estreita }"
     :style="estiloDoAcento"
   >
-    <div class="lousa__malha" aria-hidden="true"></div>
+    <!-- A casca do kit (0.8.2): o menu dos quadros, que na Lousa abre recolhido em trilho
+         (app de ferramenta, a lateral das ferramentas já ocupa a esquerda), e no celular a
+         faixa do topo com a gaveta, que leva os quadros e as ferramentas. -->
+    <RosCasca
+      ref="casca"
+      :titulo="t('title')"
+      icone="draw"
+      :acento="ACENTO"
+      :secao="boardName || t('untitled')"
+      :celular="celular"
+      :area-segura="areaSegura"
+      :guardar="guardarCasca"
+      :textos="textosDaCasca"
+      modo-padrao="trilho"
+    >
+      <template #menu-topo="{ trilho }">
+        <!-- No trilho, só o ícone, com o nome para o leitor de tela; aberto, o texto. Dois
+             botões, e não um com o texto condicional: o slot vazio ainda conta como texto e o
+             botão do trilho ficava sem nome. -->
+        <RosBotao
+          v-if="trilho"
+          variante="primario"
+          icone="note_add"
+          :acento="ACENTO"
+          :rotulo="t('newBoard')"
+          data-teste="novo-quadro"
+          @click="createBoard()"
+        />
+        <RosBotao
+          v-else
+          variante="primario"
+          icone="note_add"
+          :acento="ACENTO"
+          data-teste="novo-quadro"
+          @click="createBoard()"
+          >{{ t('newBoard') }}</RosBotao
+        >
+      </template>
 
-    <!-- A barra da janela larga -->
-    <div v-if="!estreita" class="lousa__barra">
-      <div class="lousa__grupo">
-        <RosBotao icone="note_add" :rotulo="t('newBoard')" @click="createBoard()" />
-        <RosBotao icone="dashboard" :rotulo="t('boards')" @click="quadrosAbertos = true" />
-        <RosBotao icone="save" :rotulo="t('comumSave')" @click="saveRosboard" />
+      <template #menu="{ compacto }">
+        <RosSecao :titulo="t('boards')">
+          <RosItemDeNavegacao
+            v-for="b in boards"
+            :key="b.id"
+            icone="draw"
+            :rotulo="b.name || t('untitled')"
+            :ativo="b.id === currentBoardId"
+            @click="switchBoard(b.id)"
+          />
+        </RosSecao>
+        <!-- No celular as ferramentas moram na gaveta, junto dos quadros. Sem seção em volta:
+             o painel das ferramentas já abre com o título dele. -->
+        <div v-if="compacto" class="lousa__ferramentas-da-gaveta">
+          <Ferramentas :acento="ACENTO" @abrir-quadros="quadrosAbertos = true" />
+        </div>
+      </template>
+
+      <template #menu-rodape>
+        <RosItemDeNavegacao
+          icone="dashboard"
+          :rotulo="t('gerenciarQuadros')"
+          @click="quadrosAbertos = true"
+        />
+      </template>
+
+      <template #barra>
+        <div class="lousa__grupo">
+          <RosBotao icone="save" :rotulo="t('comumSave')" @click="saveRosboard" />
+          <RosBotao
+            icone="auto_awesome"
+            :rotulo="t('iaTitulo')"
+            :ligado="iaAberta"
+            :acento="ACENTO"
+            @click="alternarIa"
+          />
+        </div>
+        <div class="lousa__separador"></div>
+        <div class="lousa__grupo">
+          <RosBotao icone="undo" :rotulo="t('comumUndo')" :disabled="!canUndo" @click="undo" />
+          <RosBotao icone="redo" :rotulo="t('comumRedo')" :disabled="!canRedo" @click="redo" />
+        </div>
+        <div class="lousa__separador"></div>
+        <div class="lousa__grupo">
+          <RosBotao
+            icone="delete"
+            :rotulo="t('comumDelete')"
+            :disabled="!selectedIds.length"
+            @click="deleteSelection"
+          />
+          <RosBotao icone="delete_sweep" :rotulo="t('clearAll')" @click="clearBoard" />
+        </div>
+        <div class="lousa__espaco"></div>
+        <div class="lousa__grupo">
+          <RosBotao icone="zoom_out" :rotulo="t('zoomOut')" @click="zoomOut" />
+          <span class="lousa__zoom">{{ Math.round(zoom * 100) }}%</span>
+          <RosBotao icone="zoom_in" :rotulo="t('zoomIn')" @click="zoomIn" />
+          <RosBotao icone="fit_screen" :rotulo="t('resetView')" @click="ajustarAVista" />
+        </div>
+      </template>
+
+      <!-- No celular, uma faixa só: desfazer, refazer, a IA e o resto da Lousa na folha. -->
+      <template #acoes-celular>
+        <RosBotao icone="undo" :rotulo="t('comumUndo')" :disabled="!canUndo" @click="undo" />
+        <RosBotao icone="redo" :rotulo="t('comumRedo')" :disabled="!canRedo" @click="redo" />
         <RosBotao
           icone="auto_awesome"
           :rotulo="t('iaTitulo')"
@@ -20,124 +115,75 @@
           :acento="ACENTO"
           @click="alternarIa"
         />
-      </div>
-      <div class="lousa__separador"></div>
-      <div class="lousa__grupo">
-        <RosBotao icone="undo" :rotulo="t('comumUndo')" :disabled="!canUndo" @click="undo" />
-        <RosBotao icone="redo" :rotulo="t('comumRedo')" :disabled="!canRedo" @click="redo" />
-      </div>
-      <div class="lousa__separador"></div>
-      <div class="lousa__grupo">
-        <RosBotao
-          icone="delete"
-          :rotulo="t('comumDelete')"
-          :disabled="!selectedIds.length"
-          @click="deleteSelection"
-        />
-        <RosBotao icone="delete_sweep" :rotulo="t('clearAll')" @click="clearBoard" />
-      </div>
-      <div class="lousa__espaco"></div>
-      <span class="lousa__nome-do-quadro">{{ boardName }}</span>
-      <div class="lousa__separador"></div>
-      <div class="lousa__grupo">
-        <RosBotao icone="zoom_out" :rotulo="t('zoomOut')" @click="zoomOut" />
-        <span class="lousa__zoom">{{ Math.round(zoom * 100) }}%</span>
-        <RosBotao icone="zoom_in" :rotulo="t('zoomIn')" @click="zoomIn" />
-        <RosBotao icone="fit_screen" :rotulo="t('resetView')" @click="ajustarAVista" />
-      </div>
-    </div>
+        <RosBotao icone="more_vert" :rotulo="t('maisAcoes')" @click="folhaAberta = true" />
+      </template>
 
-    <!-- A barra da janela estreita (celular, ou janela pequena na mesa) -->
-    <div v-else class="lousa__barra lousa__barra--estreita">
-      <RosBotao icone="menu" :rotulo="t('comumMenu')" @click="folhaAberta = true" />
-      <span class="lousa__titulo">{{ boardName || t('title') }}</span>
-      <RosBotao icone="undo" :rotulo="t('comumUndo')" :disabled="!canUndo" @click="undo" />
-      <RosBotao icone="redo" :rotulo="t('comumRedo')" :disabled="!canRedo" @click="redo" />
-      <RosBotao
-        icone="auto_awesome"
-        :rotulo="t('iaTitulo')"
-        :ligado="iaAberta"
-        :acento="ACENTO"
-        @click="alternarIa"
-      />
-    </div>
-
-    <div class="lousa__corpo">
-      <!-- A âncora do painel de IA do sistema: vazia, e o Vue da Lousa nunca desenha nada
+      <div class="lousa__corpo">
+        <!-- A âncora do painel de IA do sistema: vazia, e o Vue da Lousa nunca desenha nada
            dentro dela. Com `display: contents` ela não ocupa caixa, e o painel cobre o corpo
            (position: relative). O painel lê o que está ESCRITO no quadro: resumir, agrupar em
            temas, tirar as ações. Só leitura: o quadro é o arranjo da pessoa. -->
-      <div ref="ancoraDaIa" class="lousa__ancora-ia"></div>
+        <div ref="ancoraDaIa" class="lousa__ancora-ia"></div>
 
-      <aside v-if="!estreita" class="lousa__lateral">
-        <Ferramentas :acento="ACENTO" @abrir-quadros="quadrosAbertos = true" />
-      </aside>
+        <aside v-if="!estreita" class="lousa__lateral">
+          <Ferramentas :acento="ACENTO" @abrir-quadros="quadrosAbertos = true" />
+        </aside>
 
-      <div
-        ref="palcoRef"
-        class="lousa__palco"
-        :class="{
-          'lousa__palco--grade': showGrid,
-          'lousa__palco--arrastando': isPanning || espacoApertado,
-        }"
-        :style="estiloDaGrade"
-        @mousedown="onMouseDown"
-        @mousemove="onMouseMove"
-        @mouseup="onMouseUp"
-        @mouseleave="onMouseUp"
-        @dblclick="onDblClick"
-        @wheel.prevent="onWheel"
-        @touchstart.prevent="onTouchStart"
-        @touchmove.prevent="onTouchMove"
-        @touchend.prevent="onTouchEnd"
-        @drop.prevent="onDrop"
-        @dragover.prevent
-        @contextmenu.prevent
-      >
-        <svg class="lousa__svg" :width="larguraDoPalco" :height="alturaDoPalco">
-          <g :transform="`translate(${pan.x} ${pan.y}) scale(${zoom})`">
-            <!-- Committed elements -->
-            <g v-for="el in elements" :key="el.id" :transform="rotateTransform(el) || undefined">
-              <rect
-                v-if="el.type === 'rectangle'"
-                :x="el.x"
-                :y="el.y"
-                :width="el.w"
-                :height="el.h"
-                :stroke="el.stroke"
-                :stroke-width="el.strokeWidth"
-                :fill="el.fill || 'none'"
-                rx="2"
-              />
-              <ellipse
-                v-else-if="el.type === 'ellipse'"
-                :cx="el.x + el.w / 2"
-                :cy="el.y + el.h / 2"
-                :rx="el.w / 2"
-                :ry="el.h / 2"
-                :stroke="el.stroke"
-                :stroke-width="el.strokeWidth"
-                :fill="el.fill || 'none'"
-              />
-              <polygon
-                v-else-if="el.type === 'diamond'"
-                :points="diamondPoints(el)"
-                :stroke="el.stroke"
-                :stroke-width="el.strokeWidth"
-                :fill="el.fill || 'none'"
-              />
-              <line
-                v-else-if="el.type === 'line'"
-                :x1="segEnds(el).x1"
-                :y1="segEnds(el).y1"
-                :x2="segEnds(el).x2"
-                :y2="segEnds(el).y2"
-                :stroke="el.stroke"
-                :stroke-width="el.strokeWidth"
-                stroke-linecap="round"
-              />
-              <g v-else-if="el.type === 'arrow'">
+        <div
+          ref="palcoRef"
+          class="lousa__palco"
+          :class="{
+            'lousa__palco--grade': showGrid,
+            'lousa__palco--arrastando': isPanning || espacoApertado,
+          }"
+          :style="estiloDaGrade"
+          @mousedown="onMouseDown"
+          @mousemove="onMouseMove"
+          @mouseup="onMouseUp"
+          @mouseleave="onMouseUp"
+          @dblclick="onDblClick"
+          @wheel.prevent="onWheel"
+          @touchstart.prevent="onTouchStart"
+          @touchmove.prevent="onTouchMove"
+          @touchend.prevent="onTouchEnd"
+          @drop.prevent="onDrop"
+          @dragover.prevent
+          @contextmenu.prevent
+        >
+          <svg class="lousa__svg" :width="larguraDoPalco" :height="alturaDoPalco">
+            <g :transform="`translate(${pan.x} ${pan.y}) scale(${zoom})`">
+              <!-- Committed elements -->
+              <g v-for="el in elements" :key="el.id" :transform="rotateTransform(el) || undefined">
+                <rect
+                  v-if="el.type === 'rectangle'"
+                  :x="el.x"
+                  :y="el.y"
+                  :width="el.w"
+                  :height="el.h"
+                  :stroke="el.stroke"
+                  :stroke-width="el.strokeWidth"
+                  :fill="el.fill || 'none'"
+                  rx="2"
+                />
+                <ellipse
+                  v-else-if="el.type === 'ellipse'"
+                  :cx="el.x + el.w / 2"
+                  :cy="el.y + el.h / 2"
+                  :rx="el.w / 2"
+                  :ry="el.h / 2"
+                  :stroke="el.stroke"
+                  :stroke-width="el.strokeWidth"
+                  :fill="el.fill || 'none'"
+                />
+                <polygon
+                  v-else-if="el.type === 'diamond'"
+                  :points="diamondPoints(el)"
+                  :stroke="el.stroke"
+                  :stroke-width="el.strokeWidth"
+                  :fill="el.fill || 'none'"
+                />
                 <line
+                  v-else-if="el.type === 'line'"
                   :x1="segEnds(el).x1"
                   :y1="segEnds(el).y1"
                   :x2="segEnds(el).x2"
@@ -146,236 +192,255 @@
                   :stroke-width="el.strokeWidth"
                   stroke-linecap="round"
                 />
-                <polygon :points="arrowHeadPoints(el)" :fill="el.stroke" />
-              </g>
-              <path
-                v-else-if="el.type === 'pencil' || el.type === 'pen'"
-                :d="freehandPathD(el)"
-                :stroke="el.stroke"
-                :stroke-width="el.strokeWidth"
-                fill="none"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <g v-else-if="el.type === 'sticky'">
-                <rect
-                  :x="el.x"
-                  :y="el.y"
-                  :width="el.w"
-                  :height="el.h"
-                  :fill="el.bg || '#ffe27a'"
-                  rx="6"
-                  class="lousa__sticky-shadow"
-                />
-                <foreignObject
-                  v-if="editing?.id !== el.id"
-                  :x="el.x"
-                  :y="el.y"
-                  :width="el.w"
-                  :height="el.h"
-                >
-                  <div class="lousa__sticky-text" :style="{ fontSize: (el.fontSize || 18) + 'px' }">
-                    {{ el.text }}
-                  </div>
-                </foreignObject>
-              </g>
-              <image
-                v-else-if="el.type === 'image'"
-                :x="el.x"
-                :y="el.y"
-                :width="el.w"
-                :height="el.h"
-                :href="srcDaImagem(el)"
-                preserveAspectRatio="none"
-                crossorigin="anonymous"
-              />
-              <text
-                v-else-if="el.type === 'text' && editing?.id !== el.id"
-                :x="el.x"
-                :y="el.y + (el.fontSize || 24) * 0.8"
-                :fill="el.stroke"
-                :font-size="el.fontSize || 24"
-                font-family="sans-serif"
-              >
-                {{ el.text }}
-              </text>
-            </g>
-
-            <!-- Draft preview -->
-            <g v-if="currentElement" opacity="0.75">
-              <rect
-                v-if="currentElement.type === 'rectangle'"
-                :x="Math.min(currentElement.x, currentElement.x + currentElement.w)"
-                :y="Math.min(currentElement.y, currentElement.y + currentElement.h)"
-                :width="Math.abs(currentElement.w)"
-                :height="Math.abs(currentElement.h)"
-                :stroke="currentElement.stroke"
-                :stroke-width="currentElement.strokeWidth"
-                :fill="currentElement.fill || 'none'"
-                rx="2"
-              />
-              <ellipse
-                v-else-if="currentElement.type === 'ellipse'"
-                :cx="currentElement.x + currentElement.w / 2"
-                :cy="currentElement.y + currentElement.h / 2"
-                :rx="Math.abs(currentElement.w / 2)"
-                :ry="Math.abs(currentElement.h / 2)"
-                :stroke="currentElement.stroke"
-                :stroke-width="currentElement.strokeWidth"
-                :fill="currentElement.fill || 'none'"
-              />
-              <polygon
-                v-else-if="currentElement.type === 'diamond'"
-                :points="draftDiamond(currentElement)"
-                :stroke="currentElement.stroke"
-                :stroke-width="currentElement.strokeWidth"
-                :fill="currentElement.fill || 'none'"
-              />
-              <line
-                v-else-if="currentElement.type === 'line' || currentElement.type === 'arrow'"
-                :x1="currentElement.x"
-                :y1="currentElement.y"
-                :x2="currentElement.x + currentElement.w"
-                :y2="currentElement.y + currentElement.h"
-                :stroke="currentElement.stroke"
-                :stroke-width="currentElement.strokeWidth"
-                stroke-linecap="round"
-              />
-              <path
-                v-else-if="currentElement._path"
-                :d="currentElement._path"
-                :stroke="currentElement.stroke"
-                :stroke-width="currentElement.strokeWidth"
-                fill="none"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </g>
-
-            <!-- Selection -->
-            <g v-if="selectionBounds" class="lousa__selection">
-              <g
-                :transform="
-                  selectionBounds.angle
-                    ? `rotate(${selectionBounds.angle} ${selBoundsCx} ${selBoundsCy})`
-                    : undefined
-                "
-              >
-                <rect
-                  :x="selectionBounds.x"
-                  :y="selectionBounds.y"
-                  :width="selectionBounds.w"
-                  :height="selectionBounds.h"
-                  fill="none"
-                  :stroke="ACENTO"
-                  :stroke-width="1 / zoom"
-                  :stroke-dasharray="`${4 / zoom},${4 / zoom}`"
-                />
-                <template v-if="selectionBounds.single">
+                <g v-else-if="el.type === 'arrow'">
                   <line
-                    :x1="selectionBounds.x + selectionBounds.w / 2"
-                    :y1="selectionBounds.y"
-                    :x2="selectionBounds.x + selectionBounds.w / 2"
-                    :y2="selectionBounds.y - 28 / zoom"
+                    :x1="segEnds(el).x1"
+                    :y1="segEnds(el).y1"
+                    :x2="segEnds(el).x2"
+                    :y2="segEnds(el).y2"
+                    :stroke="el.stroke"
+                    :stroke-width="el.strokeWidth"
+                    stroke-linecap="round"
+                  />
+                  <polygon :points="arrowHeadPoints(el)" :fill="el.stroke" />
+                </g>
+                <path
+                  v-else-if="el.type === 'pencil' || el.type === 'pen'"
+                  :d="freehandPathD(el)"
+                  :stroke="el.stroke"
+                  :stroke-width="el.strokeWidth"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <g v-else-if="el.type === 'sticky'">
+                  <rect
+                    :x="el.x"
+                    :y="el.y"
+                    :width="el.w"
+                    :height="el.h"
+                    :fill="el.bg || '#ffe27a'"
+                    rx="6"
+                    class="lousa__sticky-shadow"
+                  />
+                  <foreignObject
+                    v-if="editing?.id !== el.id"
+                    :x="el.x"
+                    :y="el.y"
+                    :width="el.w"
+                    :height="el.h"
+                  >
+                    <div
+                      class="lousa__sticky-text"
+                      :style="{ fontSize: (el.fontSize || 18) + 'px' }"
+                    >
+                      {{ el.text }}
+                    </div>
+                  </foreignObject>
+                </g>
+                <image
+                  v-else-if="el.type === 'image'"
+                  :x="el.x"
+                  :y="el.y"
+                  :width="el.w"
+                  :height="el.h"
+                  :href="srcDaImagem(el)"
+                  preserveAspectRatio="none"
+                  crossorigin="anonymous"
+                />
+                <text
+                  v-else-if="el.type === 'text' && editing?.id !== el.id"
+                  :x="el.x"
+                  :y="el.y + (el.fontSize || 24) * 0.8"
+                  :fill="el.stroke"
+                  :font-size="el.fontSize || 24"
+                  font-family="sans-serif"
+                >
+                  {{ el.text }}
+                </text>
+              </g>
+
+              <!-- Draft preview -->
+              <g v-if="currentElement" opacity="0.75">
+                <rect
+                  v-if="currentElement.type === 'rectangle'"
+                  :x="Math.min(currentElement.x, currentElement.x + currentElement.w)"
+                  :y="Math.min(currentElement.y, currentElement.y + currentElement.h)"
+                  :width="Math.abs(currentElement.w)"
+                  :height="Math.abs(currentElement.h)"
+                  :stroke="currentElement.stroke"
+                  :stroke-width="currentElement.strokeWidth"
+                  :fill="currentElement.fill || 'none'"
+                  rx="2"
+                />
+                <ellipse
+                  v-else-if="currentElement.type === 'ellipse'"
+                  :cx="currentElement.x + currentElement.w / 2"
+                  :cy="currentElement.y + currentElement.h / 2"
+                  :rx="Math.abs(currentElement.w / 2)"
+                  :ry="Math.abs(currentElement.h / 2)"
+                  :stroke="currentElement.stroke"
+                  :stroke-width="currentElement.strokeWidth"
+                  :fill="currentElement.fill || 'none'"
+                />
+                <polygon
+                  v-else-if="currentElement.type === 'diamond'"
+                  :points="draftDiamond(currentElement)"
+                  :stroke="currentElement.stroke"
+                  :stroke-width="currentElement.strokeWidth"
+                  :fill="currentElement.fill || 'none'"
+                />
+                <line
+                  v-else-if="currentElement.type === 'line' || currentElement.type === 'arrow'"
+                  :x1="currentElement.x"
+                  :y1="currentElement.y"
+                  :x2="currentElement.x + currentElement.w"
+                  :y2="currentElement.y + currentElement.h"
+                  :stroke="currentElement.stroke"
+                  :stroke-width="currentElement.strokeWidth"
+                  stroke-linecap="round"
+                />
+                <path
+                  v-else-if="currentElement._path"
+                  :d="currentElement._path"
+                  :stroke="currentElement.stroke"
+                  :stroke-width="currentElement.strokeWidth"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- Selection -->
+              <g v-if="selectionBounds" class="lousa__selection">
+                <g
+                  :transform="
+                    selectionBounds.angle
+                      ? `rotate(${selectionBounds.angle} ${selBoundsCx} ${selBoundsCy})`
+                      : undefined
+                  "
+                >
+                  <rect
+                    :x="selectionBounds.x"
+                    :y="selectionBounds.y"
+                    :width="selectionBounds.w"
+                    :height="selectionBounds.h"
+                    fill="none"
                     :stroke="ACENTO"
                     :stroke-width="1 / zoom"
+                    :stroke-dasharray="`${4 / zoom},${4 / zoom}`"
                   />
-                  <template v-for="h in handles" :key="h.name">
-                    <circle
-                      v-if="h.name === 'rotate'"
-                      :cx="h.x"
-                      :cy="h.y"
-                      :r="6 / zoom"
-                      :fill="ACENTO"
-                    />
-                    <rect
-                      v-else
-                      :x="h.x - 4 / zoom"
-                      :y="h.y - 4 / zoom"
-                      :width="8 / zoom"
-                      :height="8 / zoom"
-                      fill="#fff"
+                  <template v-if="selectionBounds.single">
+                    <line
+                      :x1="selectionBounds.x + selectionBounds.w / 2"
+                      :y1="selectionBounds.y"
+                      :x2="selectionBounds.x + selectionBounds.w / 2"
+                      :y2="selectionBounds.y - 28 / zoom"
                       :stroke="ACENTO"
                       :stroke-width="1 / zoom"
                     />
+                    <template v-for="h in handles" :key="h.name">
+                      <circle
+                        v-if="h.name === 'rotate'"
+                        :cx="h.x"
+                        :cy="h.y"
+                        :r="6 / zoom"
+                        :fill="ACENTO"
+                      />
+                      <rect
+                        v-else
+                        :x="h.x - 4 / zoom"
+                        :y="h.y - 4 / zoom"
+                        :width="8 / zoom"
+                        :height="8 / zoom"
+                        fill="#fff"
+                        :stroke="ACENTO"
+                        :stroke-width="1 / zoom"
+                      />
+                    </template>
                   </template>
-                </template>
+                </g>
               </g>
+
+              <!-- Drag-select box -->
+              <rect
+                v-if="selectionBox.active"
+                :x="Math.min(selectionBox.x, selectionBox.x + selectionBox.w)"
+                :y="Math.min(selectionBox.y, selectionBox.y + selectionBox.h)"
+                :width="Math.abs(selectionBox.w)"
+                :height="Math.abs(selectionBox.h)"
+                :fill="`rgba(${ACENTO_RGB}, 0.1)`"
+                :stroke="ACENTO"
+                :stroke-width="1 / zoom"
+                :stroke-dasharray="`${5 / zoom},${5 / zoom}`"
+              />
             </g>
+          </svg>
 
-            <!-- Drag-select box -->
-            <rect
-              v-if="selectionBox.active"
-              :x="Math.min(selectionBox.x, selectionBox.x + selectionBox.w)"
-              :y="Math.min(selectionBox.y, selectionBox.y + selectionBox.h)"
-              :width="Math.abs(selectionBox.w)"
-              :height="Math.abs(selectionBox.h)"
-              :fill="`rgba(${ACENTO_RGB}, 0.1)`"
-              :stroke="ACENTO"
-              :stroke-width="1 / zoom"
-              :stroke-dasharray="`${5 / zoom},${5 / zoom}`"
+          <!-- O editor de texto e de nota, sobre o quadro -->
+          <textarea
+            v-if="editingEl"
+            ref="editorRef"
+            class="lousa__editor"
+            :class="{ 'lousa__editor--sticky': editingEl.type === 'sticky' }"
+            :style="estiloDoEditor"
+            :value="editingEl.text"
+            @input="setEditingText($event.target.value)"
+            @keydown.escape.prevent="cancelText"
+            @keydown.enter.exact.prevent="commitText"
+            @blur="commitText"
+          />
+
+          <!-- O zoom flutuante da janela estreita -->
+          <div v-if="estreita && !folhaAberta" class="lousa__zoom-flutuante">
+            <RosBotao
+              icone="zoom_out"
+              :rotulo="t('zoomOut')"
+              :tamanho-do-icone="20"
+              @click="zoomOut"
             />
-          </g>
-        </svg>
+            <span>{{ Math.round(zoom * 100) }}%</span>
+            <RosBotao
+              icone="zoom_in"
+              :rotulo="t('zoomIn')"
+              :tamanho-do-icone="20"
+              @click="zoomIn"
+            />
+            <RosBotao
+              icone="fit_screen"
+              :rotulo="t('resetView')"
+              :tamanho-do-icone="20"
+              @click="ajustarAVista"
+            />
+          </div>
 
-        <!-- O editor de texto e de nota, sobre o quadro -->
-        <textarea
-          v-if="editingEl"
-          ref="editorRef"
-          class="lousa__editor"
-          :class="{ 'lousa__editor--sticky': editingEl.type === 'sticky' }"
-          :style="estiloDoEditor"
-          :value="editingEl.text"
-          @input="setEditingText($event.target.value)"
-          @keydown.escape.prevent="cancelText"
-          @keydown.enter.exact.prevent="commitText"
-          @blur="commitText"
-        />
-
-        <!-- O zoom flutuante da janela estreita -->
-        <div v-if="estreita && !folhaAberta" class="lousa__zoom-flutuante">
-          <RosBotao
-            icone="zoom_out"
-            :rotulo="t('zoomOut')"
-            :tamanho-do-icone="20"
-            @click="zoomOut"
-          />
-          <span>{{ Math.round(zoom * 100) }}%</span>
-          <RosBotao icone="zoom_in" :rotulo="t('zoomIn')" :tamanho-do-icone="20" @click="zoomIn" />
-          <RosBotao
-            icone="fit_screen"
-            :rotulo="t('resetView')"
-            :tamanho-do-icone="20"
-            @click="ajustarAVista"
-          />
-        </div>
-
-        <!-- Abrindo, ou a falha de abrir -->
-        <div v-if="loading || error" class="lousa__sobre" role="status">
-          <RosVazio
-            v-if="loading"
-            icone="draw"
-            :acento="ACENTO"
-            :titulo="t('loadingTitle')"
-            carregando
-            :leve="estado.leve"
-          />
-          <RosVazio
-            v-else
-            icone="draw"
-            :acento="ACENTO"
-            :titulo="t('saveError')"
-            :subtitulo="t('erroGenerico')"
-          >
-            <RosBotao variante="primario" :acento="ACENTO" @click="loadBoards">
-              {{ t('comumRetry') }}
-            </RosBotao>
-          </RosVazio>
+          <!-- Abrindo, ou a falha de abrir -->
+          <div v-if="loading || error" class="lousa__sobre" role="status">
+            <RosVazio
+              v-if="loading"
+              icone="draw"
+              :acento="ACENTO"
+              :titulo="t('loadingTitle')"
+              carregando
+              :leve="estado.leve"
+            />
+            <RosVazio
+              v-else
+              icone="draw"
+              :acento="ACENTO"
+              :titulo="t('saveError')"
+              :subtitulo="t('erroGenerico')"
+            >
+              <RosBotao variante="primario" :acento="ACENTO" @click="loadBoards">
+                {{ t('comumRetry') }}
+              </RosBotao>
+            </RosVazio>
+          </div>
         </div>
       </div>
-    </div>
+    </RosCasca>
 
-    <!-- As ferramentas da janela estreita -->
+    <!-- O resto da Lousa no celular: salvar, apagar, limpar e ajustar a vista. -->
     <RosFolha
       v-if="estreita"
       v-model="folhaAberta"
@@ -385,8 +450,6 @@
       :rotulo-fechar="t('comumClose')"
     >
       <div class="lousa__acoes-da-folha">
-        <RosBotao icone="note_add" @click="createBoard()">{{ t('comumNew') }}</RosBotao>
-        <RosBotao icone="dashboard" @click="quadrosAbertos = true">{{ t('boards') }}</RosBotao>
         <RosBotao icone="save" @click="saveRosboard">{{ t('comumSave') }}</RosBotao>
         <RosBotao icone="delete" :disabled="!selectedIds.length" @click="deleteSelection">
           {{ t('comumDelete') }}
@@ -394,7 +457,6 @@
         <RosBotao icone="delete_sweep" @click="clearBoard">{{ t('clearAll') }}</RosBotao>
         <RosBotao icone="fit_screen" @click="ajustarAVista">{{ t('resetView') }}</RosBotao>
       </div>
-      <Ferramentas :acento="ACENTO" @abrir-quadros="quadrosAbertos = true" />
     </RosFolha>
 
     <Quadros v-model="quadrosAbertos" :acento="ACENTO" />
@@ -406,7 +468,15 @@
 // máquina de ponteiro; aqui só se liga o DOM a ele. Tudo o que é do RoqueOS chega pelo
 // `sistema`, e o texto pelo `estado.textos` (index.js).
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
-import { RosBotao, RosFolha, RosVazio } from '@roqueos-apps/ui'
+import { ATALHO_DA_CASCA } from '@roqueos-apps/app-sdk'
+import {
+  RosBotao,
+  RosCasca,
+  RosFolha,
+  RosItemDeNavegacao,
+  RosSecao,
+  RosVazio,
+} from '@roqueos-apps/ui'
 import { useLousa } from './useLousa.js'
 import { traduzir } from './textos.js'
 import {
@@ -430,8 +500,6 @@ const props = defineProps({
 /** A cor da Lousa: a mesma do app.json. */
 const ACENTO = '#0ea5e9'
 const ACENTO_RGB = '14, 165, 233'
-/** Abaixo desta largura a janela vira a Lousa de celular: barra curta e ferramentas na folha. */
-const LARGURA_ESTREITA = 700
 
 const t = (chave) => traduzir(props.estado.textos, chave)
 const e = useLousa({ sistema: props.sistema, t })
@@ -450,6 +518,9 @@ const {
   isPanning,
   selectionBox,
   boardName,
+  boards,
+  currentBoardId,
+  switchBoard,
   canUndo,
   canRedo,
   selectionBounds,
@@ -471,7 +542,6 @@ const {
 
 const estiloDoAcento = { '--lousa-acento': ACENTO, '--lousa-acento-rgb': ACENTO_RGB }
 
-const raizRef = ref(null)
 const palcoRef = ref(null)
 const editorRef = ref(null)
 const ancoraDaIa = ref(null)
@@ -480,7 +550,37 @@ const quadrosAbertos = ref(false)
 const espacoApertado = ref(false)
 const larguraDoPalco = ref(800)
 const alturaDoPalco = ref(600)
-const estreita = ref(false)
+// --- a casca ----------------------------------------------------------------------------
+// O celular é decisão do RoqueOS (`sistema.tela`, app-sdk 0.4.0), e a casca ainda vira compacta
+// sozinha numa janela estreita: a Lousa "estreita" (ferramentas na gaveta, zoom flutuante) é a
+// casca compacta. O menu lembra o modo e a largura, e o Cmd/Ctrl+B passa pelo `sistema.atalhos`.
+const casca = ref(null)
+const estreita = computed(() => Boolean(casca.value?.compacto))
+const celular = ref(props.sistema.tela.modo() === 'celular')
+const areaSegura = ref(props.sistema.tela.areaSegura())
+const pararTela = props.sistema.tela.aoMudar(({ modo, areaSegura: area }) => {
+  celular.value = modo === 'celular'
+  areaSegura.value = area
+})
+const pararAtalho = props.sistema.atalhos.registrar(
+  { ...ATALHO_DA_CASCA, rotulo: t('alternarMenu') },
+  () => casca.value?.alternar(),
+)
+const guardarCasca = {
+  ler: (chave) => props.sistema.armazenamento.ler(chave),
+  gravar: (chave, valor) => props.sistema.armazenamento.gravar(chave, valor),
+}
+const textosDaCasca = computed(() => ({
+  navegacao: t('navegacao'),
+  ferramentas: t('ferramentas'),
+  menu: t('comumMenu'),
+  mostrar: t('mostrarMenu'),
+  esconder: t('esconderMenu'),
+  recolher: t('recolherMenu'),
+  expandir: t('expandirMenu'),
+  largura: t('larguraDoMenu'),
+  fechar: t('comumClose'),
+}))
 
 // --- IA: o painel é do sistema -------------------------------------------------------------
 // O quadro é onde um brainstorm cai, então as duas ações que valem além do catálogo de
@@ -761,19 +861,18 @@ function medir() {
     larguraDoPalco.value = Math.max(1, Math.round(r.width))
     alturaDoPalco.value = Math.max(1, Math.round(r.height))
   }
-  const largura = raizRef.value?.getBoundingClientRect().width
-  if (largura) estreita.value = largura < LARGURA_ESTREITA
 }
 
-// A janela muda de tamanho sem a página mudar (a pessoa arrasta a borda): quem mede é o
-// ResizeObserver da raiz, e não o resize da janela do navegador.
+// A janela muda de tamanho sem a página mudar (a pessoa arrasta a borda), e o menu da casca
+// abre, recolhe e muda de largura: quem mede é o ResizeObserver do palco, e não o resize da
+// janela do navegador.
 let observador = null
 // A janela larga some a lateral e a estreita some a folha: com a troca, o palco muda de lugar.
 watch(estreita, () => requestAnimationFrame(medir))
 
 onMounted(async () => {
   observador = new ResizeObserver(medir)
-  if (raizRef.value) observador.observe(raizRef.value)
+  if (palcoRef.value) observador.observe(palcoRef.value)
   medir()
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keyup', onKeyUp)
@@ -782,6 +881,8 @@ onMounted(async () => {
   medir()
 })
 onBeforeUnmount(() => {
+  pararTela()
+  pararAtalho()
   observador?.disconnect()
   painel?.fechar()
   window.removeEventListener('keydown', onKeyDown)

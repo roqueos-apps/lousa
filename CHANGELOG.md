@@ -5,6 +5,17 @@ usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.1.5] - 2026-11-28
+
+### Mudado
+
+- **O Quadro Branco mora na casca do kit (`@roqueos-apps/ui` 0.8.2)**: os quadros viram o menu
+  da esquerda, que abre recolhido em trilho (app de ferramenta: a lateral das ferramentas já
+  ocupa a esquerda) e alterna com Cmd ou Ctrl+B pelo `sistema.atalhos`. O nome do quadro aberto
+  é o título da barra. No celular (o `sistema.tela`) é uma faixa só no topo, com desfazer,
+  refazer, a IA e Mais ações; a gaveta leva os quadros e as ferramentas.
+- O app declara as capacidades `tela` e `atalhos` (app-sdk 0.4.0).
+
 ## [0.1.4] - 2026-11-28
 
 ### Mudado

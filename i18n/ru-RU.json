@@ -62,5 +62,15 @@
   "comumRetry": "Повторить",
   "notifyFileOpenedTitle": "Доска открыта",
   "notifyFileErrorTitle": "Не удалось открыть файл",
-  "notifyFileNotBoardMsg": "Этот файл не является доской или повреждён."
+  "notifyFileNotBoardMsg": "Этот файл не является доской или повреждён.",
+  "ferramentas": "Инструменты",
+  "gerenciarQuadros": "Управление досками",
+  "alternarMenu": "Показать или скрыть меню",
+  "navegacao": "Навигация по доске",
+  "mostrarMenu": "Показать меню",
+  "esconderMenu": "Скрыть меню",
+  "recolherMenu": "Свернуть меню",
+  "expandirMenu": "Развернуть меню",
+  "larguraDoMenu": "Ширина меню",
+  "maisAcoes": "Другие действия"
 }

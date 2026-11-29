@@ -35,7 +35,7 @@
     "minLargura": 400,
     "minAltura": 300
   },
-  "capacidades": ["colecoes", "ia", "arquivos", "anexos", "abertura"],
+  "capacidades": ["colecoes", "ia", "arquivos", "anexos", "abertura", "tela", "atalhos"],
   "colecoes": ["quadros", "indice"],
   "abre": ["application/vnd.roqueos.rosboard+json"],
   "autor": "Roque Ribeiro",

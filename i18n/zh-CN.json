@@ -62,5 +62,15 @@
   "comumRetry": "重试",
   "notifyFileOpenedTitle": "已打开白板",
   "notifyFileErrorTitle": "无法打开文件",
-  "notifyFileNotBoardMsg": "此文件不是白板文件，或已损坏。"
+  "notifyFileNotBoardMsg": "此文件不是白板文件，或已损坏。",
+  "ferramentas": "工具",
+  "gerenciarQuadros": "管理白板",
+  "alternarMenu": "显示或隐藏菜单",
+  "navegacao": "白板导航",
+  "mostrarMenu": "显示菜单",
+  "esconderMenu": "隐藏菜单",
+  "recolherMenu": "收起菜单",
+  "expandirMenu": "展开菜单",
+  "larguraDoMenu": "菜单宽度",
+  "maisAcoes": "更多操作"
 }

@@ -62,5 +62,15 @@
   "comumRetry": "Réessayer",
   "notifyFileOpenedTitle": "Tableau ouvert",
   "notifyFileErrorTitle": "Impossible d'ouvrir le fichier",
-  "notifyFileNotBoardMsg": "Ce fichier n'est pas un tableau du Tableau Blanc, ou il est endommagé."
+  "notifyFileNotBoardMsg": "Ce fichier n'est pas un tableau du Tableau Blanc, ou il est endommagé.",
+  "ferramentas": "Outils",
+  "gerenciarQuadros": "Gérer les tableaux",
+  "alternarMenu": "Afficher ou masquer le menu",
+  "navegacao": "Navigation du tableau blanc",
+  "mostrarMenu": "Afficher le menu",
+  "esconderMenu": "Masquer le menu",
+  "recolherMenu": "Réduire le menu",
+  "expandirMenu": "Développer le menu",
+  "larguraDoMenu": "Largeur du menu",
+  "maisAcoes": "Plus d'actions"
 }

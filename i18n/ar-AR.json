@@ -62,5 +62,15 @@
   "comumRetry": "إعادة المحاولة",
   "notifyFileOpenedTitle": "فُتحت اللوحة",
   "notifyFileErrorTitle": "تعذّر فتح الملف",
-  "notifyFileNotBoardMsg": "هذا الملف ليس لوحة من السبورة، أو أنه تالف."
+  "notifyFileNotBoardMsg": "هذا الملف ليس لوحة من السبورة، أو أنه تالف.",
+  "ferramentas": "الأدوات",
+  "gerenciarQuadros": "إدارة اللوحات",
+  "alternarMenu": "إظهار القائمة أو إخفاؤها",
+  "navegacao": "التنقل في اللوح الأبيض",
+  "mostrarMenu": "إظهار القائمة",
+  "esconderMenu": "إخفاء القائمة",
+  "recolherMenu": "طي القائمة",
+  "expandirMenu": "توسيع القائمة",
+  "larguraDoMenu": "عرض القائمة",
+  "maisAcoes": "إجراءات أخرى"
 }
