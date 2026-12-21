@@ -19,17 +19,18 @@ _Português | [English](../REFERENCE.md)_
 
 Todos da raiz do repositório, com Yarn 1 ([`package.json`](../../package.json), `packageManager: yarn@1.22.22`).
 
-| Comando                                           | O que faz                                                            | Exemplo                                |
-| ------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------- |
-| `yarn install --ignore-scripts`                   | instala as dependências sem rodar script de instalação nenhum        | primeiro passo depois do clone         |
-| `yarn install --frozen-lockfile --ignore-scripts` | o mesmo, reprovando se o `yarn.lock` fosse mudar                     | o que o CI roda                        |
-| `yarn dev`                                        | Vite em `http://localhost:5173/`, o app numa janela falsa do RoqueOS | `yarn dev`, depois `?idioma=ar-AR`     |
-| `yarn verificar`                                  | lint, conferência de formato, testes e `app check`, nessa ordem      | o gate, antes de todo push             |
-| `yarn test`                                       | `vitest run`, todo `test/**/*.spec.js`                               | `yarn test -t "rosboard"`              |
-| `yarn lint`                                       | `eslint .`                                                           |                                        |
-| `yarn format`                                     | `prettier --write .`                                                 | conserta o que o `format:check` aponta |
-| `yarn format:check`                               | `prettier --check .` (Markdown incluído)                             |                                        |
-| `yarn app:check`                                  | `app check`: o repo contra o contrato de app do RoqueOS              | `npx app check --json`                 |
+| Comando                                           | O que faz                                                                                                                                                                                                      | Exemplo                                |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `yarn install --ignore-scripts`                   | instala as dependências sem rodar script de instalação nenhum                                                                                                                                                  | primeiro passo depois do clone         |
+| `yarn install --frozen-lockfile --ignore-scripts` | o mesmo, reprovando se o `yarn.lock` fosse mudar                                                                                                                                                               | o que o CI roda                        |
+| `yarn dev`                                        | Vite em `http://localhost:5173/`, o app numa janela falsa do RoqueOS                                                                                                                                           | `yarn dev`, depois `?idioma=ar-AR`     |
+| `yarn verificar`                                  | lint, conferência de formato, testes e `app check`, nessa ordem                                                                                                                                                | o gate, antes de todo push             |
+| `yarn test`                                       | `vitest run`, todo `test/**/*.spec.js`                                                                                                                                                                         | `yarn test -t "rosboard"`              |
+| `yarn lint`                                       | `eslint .`                                                                                                                                                                                                     |                                        |
+| `yarn format`                                     | `prettier --write .`                                                                                                                                                                                           | conserta o que o `format:check` aponta |
+| `yarn format:check`                               | `prettier --check .` (Markdown incluído)                                                                                                                                                                       |                                        |
+| `yarn app:check`                                  | `app check`: o repo contra o contrato de app do RoqueOS                                                                                                                                                        | `npx app check --json`                 |
+| `yarn e2e`                                        | `scripts/e2e.mjs` (cópia do e2e do jogo-sdk): o app no Chromium sem janela, desktop e celular; reprova erro de página ou console, 4xx da própria origem, nada montado ou tela vazia; fotos em `artifacts/e2e/` | `yarn e2e`                             |
 
 ## Scripts
 
